@@ -1,0 +1,1677 @@
+name: Build Private Kabiraji Notepad APK
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Private Notepad App
+        run: |
+          mkdir -p app/src/main/java/com/kabirajitantramantra/privateapp
+          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/xml
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "KabirajiPrivateNotepad"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+          cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.kabirajitantramantra.privateapp"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.kabirajitantramantra.privateapp"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "2027.1"
+              }
+
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("com.google.android.material:material:1.12.0")
+              implementation("androidx.webkit:webkit:1.11.0")
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/res/xml/file_paths.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+              <cache-path name="backups" path="/" />
+              <external-path name="external_files" path="." />
+          </paths>
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="https" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.DIAL" />
+                  </intent>
+                  <package android:name="com.whatsapp" />
+                  <package android:name="com.whatsapp.w4b" />
+              </queries>
+
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/ic_launcher_app"
+                  android:label="Kabiraji Tantra Mantra"
+                  android:roundIcon="@drawable/ic_launcher_app"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.KabirajiPrivate">
+
+                  <provider
+                      android:name="androidx.core.content.FileProvider"
+                      android:authorities="${applicationId}.fileprovider"
+                      android:exported="false"
+                      android:grantUriPermissions="true">
+                      <meta-data
+                          android:name="android.support.FILE_PROVIDER_PATHS"
+                          android:resource="@xml/file_paths" />
+                  </provider>
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:windowSoftInputMode="adjustResize"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/colors.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="royal_dark">#060913</color>
+              <color name="royal_surface">#0F172A</color>
+              <color name="royal_gold">#D4AF37</color>
+              <color name="white">#FFFFFF</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/themes.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.KabirajiPrivate" parent="Theme.Material3.DayNight.NoActionBar">
+                  <item name="colorPrimary">@color/royal_gold</item>
+                  <item name="android:statusBarColor">@color/royal_surface</item>
+                  <item name="android:navigationBarColor">@color/royal_dark</item>
+              </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_app.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#0B1120"
+                  android:pathData="M0,0 L108,0 L108,108 L0,108 Z" />
+              <path
+                  android:fillColor="#0F172A"
+                  android:strokeColor="#D4AF37"
+                  android:strokeWidth="2.2"
+                  android:pathData="M54,20 a34,34 0 1,0 0,68 a34,34 0 1,0 0,-68" />
+              <path
+                  android:fillColor="#F5E6B3"
+                  android:pathData="M54,26 L55.8,29.2 L59,30.5 L55.8,31.8 L54,35 L52.2,31.8 L49,30.5 L52.2,29.2 Z" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#D4AF37"
+                  android:strokeWidth="3.5"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round"
+                  android:pathData="M31,44 L31,62 M41,44 L32,53 L41,62" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#F5E6B3"
+                  android:strokeWidth="3.5"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round"
+                  android:pathData="M47,44 L61,44 M54,44 L54,62" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#D4AF37"
+                  android:strokeWidth="3.5"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round"
+                  android:pathData="M67,62 L67,44 L72,54 L77,44 L77,62" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#D4AF37"
+                  android:strokeWidth="1.8"
+                  android:strokeLineCap="round"
+                  android:pathData="M38,69 L70,69" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@color/royal_dark">
+
+              <WebView
+                  android:id="@+id/webView"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent" />
+          </FrameLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/kabirajitantramantra/privateapp/MainActivity.kt
+          package com.kabirajitantramantra.privateapp
+
+          import android.annotation.SuppressLint
+          import android.content.Context
+          import android.content.Intent
+          import android.icu.util.Calendar
+          import android.icu.util.GregorianCalendar
+          import android.icu.util.IslamicCalendar
+          import android.net.Uri
+          import android.os.Bundle
+          import android.print.PrintAttributes
+          import android.print.PrintManager
+          import android.webkit.JavascriptInterface
+          import android.webkit.ValueCallback
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebResourceResponse
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.Toast
+          import androidx.activity.OnBackPressedCallback
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AlertDialog
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.FileProvider
+          import androidx.webkit.WebViewAssetLoader
+          import java.io.File
+
+          class MainActivity : AppCompatActivity() {
+
+              private lateinit var webView: WebView
+              private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+
+              private val fileChooserLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { result ->
+                  val data = result.data
+                  val results: Array<Uri>? = if (result.resultCode == RESULT_OK && data != null) {
+                      if (data.clipData != null) {
+                          val count = data.clipData!!.itemCount
+                          Array(count) { i -> data.clipData!!.getItemAt(i).uri }
+                      } else if (data.data != null) {
+                          arrayOf(data.data!!)
+                      } else null
+                  } else null
+                  fileUploadCallback?.onReceiveValue(results)
+                  fileUploadCallback = null
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+
+                  webView = findViewById(R.id.webView)
+
+                  val assetLoader = WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+                      .build()
+
+                  webView.settings.apply {
+                      javaScriptEnabled = true
+                      domStorageEnabled = true
+                      databaseEnabled = true
+                      allowFileAccess = true
+                      allowContentAccess = true
+                      useWideViewPort = true
+                      loadWithOverviewMode = true
+                      cacheMode = WebSettings.LOAD_DEFAULT
+                  }
+
+                  webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+
+                  webView.webViewClient = object : WebViewClient() {
+                      override fun shouldInterceptRequest(
+                          view: WebView,
+                          request: WebResourceRequest
+                      ): WebResourceResponse? {
+                          return assetLoader.shouldInterceptRequest(request.url)
+                      }
+
+                      override fun shouldOverrideUrlLoading(
+                          view: WebView?,
+                          request: WebResourceRequest?
+                      ): Boolean {
+                          val url = request?.url?.toString() ?: return false
+                          if (url.startsWith("https://appassets.androidplatform.net/")) return false
+                          return try {
+                              startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                              true
+                          } catch (e: Exception) {
+                              true
+                          }
+                      }
+                  }
+
+                  webView.webChromeClient = object : WebChromeClient() {
+                      override fun onShowFileChooser(
+                          webView: WebView?,
+                          filePathCallback: ValueCallback<Array<Uri>>?,
+                          fileChooserParams: FileChooserParams?
+                      ): Boolean {
+                          fileUploadCallback?.onReceiveValue(null)
+                          fileUploadCallback = filePathCallback
+                          return try {
+                              val intent = fileChooserParams?.createIntent()
+                              if (intent != null) {
+                                  fileChooserLauncher.launch(intent)
+                              }
+                              true
+                          } catch (e: Exception) {
+                              fileUploadCallback = null
+                              false
+                          }
+                      }
+                  }
+
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() {
+                          webView.evaluateJavascript(
+                              "(function(){ return window.handleAndroidBack ? window.handleAndroidBack() : 'exit'; })();"
+                          ) { res ->
+                              if (res != "\"handled\"") {
+                                  AlertDialog.Builder(this@MainActivity)
+                                      .setTitle("অ্যাপ বন্ধ করবেন?")
+                                      .setMessage("সব তথ্য অটোমেটিক সেভ আছে। অ্যাপ থেকে বের হতে চান?")
+                                      .setPositiveButton("হ্যাঁ") { _, _ -> finish() }
+                                      .setNegativeButton("না", null)
+                                      .show()
+                              }
+                          }
+                      }
+                  })
+
+                  webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+              }
+
+              inner class AndroidBridge {
+                  @JavascriptInterface
+                  fun getHijriDate(year: Int, month: Int, day: Int, offsetDays: Int): String {
+                      return try {
+                          val gCal = GregorianCalendar(year, month - 1, day)
+                          gCal.add(Calendar.DAY_OF_MONTH, offsetDays)
+                          val islamic = IslamicCalendar()
+                          islamic.timeInMillis = gCal.timeInMillis
+                          val hY = islamic.get(Calendar.YEAR)
+                          val hM = islamic.get(Calendar.MONTH)
+                          val hD = islamic.get(Calendar.DAY_OF_MONTH)
+                          "$hD|$hM|$hY"
+                      } catch (e: Exception) {
+                          ""
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun printCurrentPage(jobTitle: String) {
+                      runOnUiThread {
+                          try {
+                              val pm = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                              val adapter = webView.createPrintDocumentAdapter(jobTitle)
+                              pm.print(jobTitle, adapter, PrintAttributes.Builder().build())
+                          } catch (e: Exception) {
+                              Toast.makeText(this@MainActivity, "PDF তৈরি করতে সমস্যা হয়েছে", Toast.LENGTH_SHORT).show()
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun exportBackup(jsonStr: String, fileName: String) {
+                      runOnUiThread {
+                          try {
+                              val file = File(cacheDir, fileName)
+                              file.writeText(jsonStr, Charsets.UTF_8)
+                              val uri = FileProvider.getUriForFile(
+                                  this@MainActivity,
+                                  "${packageName}.fileprovider",
+                                  file
+                              )
+                              val share = Intent(Intent.ACTION_SEND).apply {
+                                  type = "application/json"
+                                  putExtra(Intent.EXTRA_STREAM, uri)
+                                  putExtra(Intent.EXTRA_SUBJECT, "Kabiraji Tantra Mantra Backup")
+                                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                              }
+                              startActivity(Intent.createChooser(share, "ব্যাকআপ সেভ / শেয়ার করুন (Drive বা Gmail)"))
+                          } catch (e: Exception) {
+                              Toast.makeText(this@MainActivity, "ব্যাকআপ ব্যর্থ হয়েছে", Toast.LENGTH_SHORT).show()
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun shareText(text: String) {
+                      runOnUiThread {
+                          val share = Intent(Intent.ACTION_SEND).apply {
+                              type = "text/plain"
+                              putExtra(Intent.EXTRA_TEXT, text)
+                          }
+                          startActivity(Intent.createChooser(share, "শেয়ার করুন"))
+                      }
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/assets/index.html
+          <!DOCTYPE html>
+          <html lang="bn">
+          <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+          <title>Kabiraji Tantra Mantra</title>
+          <style>
+            :root {
+              --bg: #060913;
+              --surface: #0F172A;
+              --card: #151E32;
+              --border: rgba(212, 175, 55, 0.25);
+              --gold: #D4AF37;
+              --gold-light: #F5E6B3;
+              --emerald: #10B981;
+              --danger: #EF4444;
+              --text: #F8FAFC;
+              --muted: #94A3B8;
+            }
+            * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+            body {
+              margin: 0;
+              background: var(--bg);
+              color: var(--text);
+              font-family: 'Noto Sans Bengali', 'SolaimanLipi', system-ui, -apple-system, sans-serif;
+              font-size: 14px;
+              line-height: 1.5;
+            }
+            #printArea { display: none; }
+            .header {
+              position: sticky; top: 0; z-index: 40;
+              background: rgba(15, 23, 42, 0.96);
+              backdrop-filter: blur(8px);
+              border-bottom: 1px solid var(--border);
+              padding: 12px 14px;
+              display: flex; align-items: center; justify-content: space-between;
+            }
+            .brand { display: flex; align-items: center; gap: 10px; }
+            .brand-badge {
+              width: 38px; height: 38px; border-radius: 50%;
+              background: #0B1120; border: 2px solid var(--gold);
+              display: flex; align-items: center; justify-content: center;
+              font-weight: 800; color: var(--gold); font-size: 12px; letter-spacing: 0.5px;
+              flex-shrink: 0;
+            }
+            .brand-title { font-size: 15px; font-weight: 700; color: var(--gold); }
+            .brand-sub { font-size: 11px; color: var(--emerald); }
+            .icon-btn {
+              background: rgba(212, 175, 55, 0.12);
+              border: 1px solid var(--border);
+              color: var(--gold-light);
+              border-radius: 10px; padding: 7px 10px; font-size: 13px; cursor: pointer;
+            }
+            .container { padding: 14px; padding-bottom: 84px; max-width: 720px; margin: 0 auto; }
+
+            /* Triple Calendar & Panjika Card */
+            .calendar-card {
+              background: linear-gradient(135deg, #111C35, #0B1120);
+              border: 1px solid rgba(212, 175, 55, 0.45);
+              border-radius: 16px; padding: 14px; margin-bottom: 16px;
+              box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            }
+            .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+            .day-pill {
+              background: rgba(212,175,55,0.18); color: var(--gold-light);
+              border: 1px solid var(--gold); border-radius: 20px;
+              padding: 3px 12px; font-size: 12px; font-weight: 700;
+            }
+            .cal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .cal-box {
+              background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+              border-radius: 10px; padding: 8px; text-align: center;
+            }
+            .cal-label { font-size: 10px; color: var(--gold); font-weight: 700; margin-bottom: 2px; }
+            .cal-val { font-size: 12px; font-weight: 700; color: #fff; }
+            .panjika-bar {
+              margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(212,175,55,0.25);
+              display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+              font-size: 12px;
+            }
+            .badge-moon { background: rgba(139,92,246,0.2); color: #DDD6FE; padding: 3px 9px; border-radius: 8px; }
+            .badge-holiday { background: rgba(239,68,68,0.22); color: #FECACA; padding: 3px 9px; border-radius: 8px; font-weight: 700; }
+            .badge-normal { background: rgba(16,185,129,0.16); color: #A7F3D0; padding: 3px 9px; border-radius: 8px; }
+
+            /* Folder Grid */
+            .section-title { font-size: 14px; font-weight: 700; color: var(--gold-light); margin: 14px 0 10px; }
+            .folder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+            .folder-card {
+              background: var(--card); border: 1px solid var(--border);
+              border-radius: 14px; padding: 14px; cursor: pointer;
+              display: flex; flex-direction: column; justify-content: space-between;
+              transition: transform 0.12s;
+            }
+            .folder-card:active { transform: scale(0.98); }
+            .folder-card.wide { grid-column: span 2; background: linear-gradient(135deg, #17233B, #111827); border-color: rgba(212,175,55,0.5); }
+            .folder-icon { font-size: 24px; margin-bottom: 6px; }
+            .folder-name { font-size: 14px; font-weight: 700; color: var(--gold-light); }
+            .folder-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+            /* Buttons & Inputs */
+            .btn {
+              display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+              padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer;
+            }
+            .btn-gold { background: var(--gold); color: #060913; }
+            .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--gold-light); }
+            .btn-emerald { background: var(--emerald); color: #060913; }
+            .btn-danger { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.5); color: #FCA5A5; }
+            .btn-block { width: 100%; }
+
+            .form-group { margin-bottom: 12px; }
+            .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+            label { display: block; font-size: 12px; color: var(--gold-light); margin-bottom: 4px; font-weight: 600; }
+            input, select, textarea {
+              width: 100%; padding: 10px 11px; border-radius: 10px;
+              background: #0B1120; border: 1px solid rgba(255,255,255,0.16);
+              color: #fff; font-size: 14px; font-family: inherit;
+            }
+            input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+            input[readonly] { background: rgba(255,255,255,0.04); color: var(--gold); font-weight: 700; }
+            textarea { min-height: 82px; resize: vertical; }
+
+            /* File Cards */
+            .search-bar { margin-bottom: 12px; display: flex; gap: 8px; }
+            .customer-card {
+              background: var(--card); border: 1px solid var(--border);
+              border-radius: 14px; padding: 12px; margin-bottom: 10px; cursor: pointer;
+            }
+            .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+            .serial-tag { font-size: 11px; font-weight: 700; color: var(--gold); background: rgba(212,175,55,0.14); padding: 2px 8px; border-radius: 6px; }
+            .status-done { font-size: 11px; font-weight: 700; color: #6EE7B7; background: rgba(16,185,129,0.2); padding: 2px 8px; border-radius: 6px; }
+            .status-cancel { font-size: 11px; font-weight: 700; color: #FCA5A5; background: rgba(239,68,68,0.2); padding: 2px 8px; border-radius: 6px; }
+            .status-pending { font-size: 11px; font-weight: 700; color: #FDE68A; background: rgba(245,158,11,0.2); padding: 2px 8px; border-radius: 6px; }
+
+            .divider { border-top: 1px dashed rgba(212,175,55,0.3); margin: 14px 0; }
+            .thanks-box {
+              background: rgba(212,175,55,0.09); border: 1px solid var(--border);
+              border-radius: 10px; padding: 10px; text-align: center;
+              color: var(--gold-light); font-size: 12px; font-weight: 600; margin-top: 12px;
+            }
+
+            /* Sequential Items */
+            .seq-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+            .seq-num { width: 26px; font-weight: 700; color: var(--gold); text-align: center; flex-shrink: 0; }
+            .seq-name { flex: 2; }
+            .seq-qty { flex: 1; }
+
+            /* Photos */
+            .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+            .photo-item { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 1; }
+            .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+            .photo-del {
+              position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.75);
+              color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 12px;
+            }
+
+            /* Ledger Stats */
+            .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+            .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+            .stat-lbl { font-size: 11px; color: var(--muted); }
+            .stat-val { font-size: 18px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+            .stat-sub { font-size: 11px; color: var(--emerald); margin-top: 2px; }
+
+            /* Modals / Lock */
+            .overlay {
+              position: fixed; inset: 0; background: rgba(6,9,19,0.96); z-index: 100;
+              display: flex; align-items: center; justify-content: center; padding: 20px;
+            }
+            .modal-card {
+              background: var(--surface); border: 1px solid var(--gold);
+              border-radius: 16px; padding: 18px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto;
+            }
+            .hidden { display: none !important; }
+
+            /* Print PDF Styles */
+            @media print {
+              body { background: #ffffff !important; color: #000000 !important; }
+              #appShell, #lockOverlay, #modalOverlay, #imgViewerOverlay { display: none !important; }
+              #printArea { display: block !important; padding: 18px; font-size: 13px; color: #000; }
+              .p-header { text-align: center; border-bottom: 2px solid #997B19; padding-bottom: 10px; margin-bottom: 14px; }
+              .p-title { font-size: 20px; font-weight: 800; color: #111; }
+              .p-sub { font-size: 12px; color: #444; }
+              .p-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+              .p-table th, .p-table td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+              .p-table th { background: #f5f5f5; width: 34%; font-weight: 700; }
+              .p-box { border: 1px solid #aaa; padding: 10px; border-radius: 6px; margin-bottom: 10px; }
+              .p-photos img { max-width: 160px; max-height: 160px; margin: 4px; border: 1px solid #ccc; }
+              .p-thanks { text-align: center; margin-top: 16px; padding: 10px; border-top: 1px dashed #888; font-weight: 700; }
+            }
+          </style>
+          </head>
+          <body>
+
+          <div id="appShell">
+            <div class="header">
+              <div class="brand" onclick="goHome()">
+                <div class="brand-badge">KTM</div>
+                <div>
+                  <div class="brand-title">Kabiraji Tantra Mantra</div>
+                  <div class="brand-sub" id="ownerBadge">● প্রাইভেট ডিজিটাল নোটপ্যাড</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="icon-btn" onclick="openCalendarModal()">📅 ছুটি</button>
+                <button class="icon-btn" onclick="openSettingsModal()">⚙️</button>
+              </div>
+            </div>
+
+            <div class="container" id="mainContainer"></div>
+          </div>
+
+          <!-- PIN Lock Screen -->
+          <div id="lockOverlay" class="overlay hidden">
+            <div class="modal-card" style="text-align:center;">
+              <div class="brand-badge" style="width:56px;height:56px;font-size:16px;margin:0 auto 12px;">KTM</div>
+              <h3 style="color:var(--gold);margin:0 0 6px;">প্রাইভেট অ্যাপ লক</h3>
+              <p style="color:var(--muted);font-size:12px;margin:0 0 14px;">আপনার ৪ সংখ্যার সিক্রেট পিন দিন</p>
+              <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px;margin-bottom:12px;" />
+              <button class="btn btn-gold btn-block" onclick="unlockApp()">আনলক করুন</button>
+            </div>
+          </div>
+
+          <!-- Generic Modal -->
+          <div id="modalOverlay" class="overlay hidden">
+            <div class="modal-card" id="modalBody"></div>
+          </div>
+
+          <!-- Fullscreen Photo Viewer -->
+          <div id="imgViewerOverlay" class="overlay hidden" onclick="this.classList.add('hidden')">
+            <img id="imgViewerSrc" style="max-width:100%;max-height:90vh;border-radius:10px;border:2px solid var(--gold);" />
+          </div>
+
+          <!-- Hidden Print/PDF Container -->
+          <div id="printArea"></div>
+
+          <script>
+          const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+          const toBn = (s) => String(s).replace(/\d/g, d => BN_DIGITS[d]);
+
+          const EN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+          const BN_MONTHS = ['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'];
+          const AR_MONTHS = ['মহররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'];
+          const WEEKDAYS = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+
+          const COUNTRIES = ['বাংলাদেশ','ভারত','সৌদি আরব','সংযুক্ত আরব আমিরাত','মালয়েশিয়া','কাতার','ওমান','কুয়েত','বাহরাইন','সিঙ্গাপুর','যুক্তরাজ্য','যুক্তরাষ্ট্র','ইতালি','অন্যান্য'];
+          const BD_DISTRICTS = ['ঢাকা','গাজীপুর','নারায়ণগঞ্জ','নরসিংদী','মুন্সীগঞ্জ','মানিকগঞ্জ','টাঙ্গাইল','কিশোরগঞ্জ','ফরিদপুর','গোপালগঞ্জ','মাদারীপুর','রাজবাড়ী','শরীয়তপুর','চট্টগ্রাম','কক্সবাজার','কুমিল্লা','ব্রাহ্মণবাড়িয়া','চাঁদপুর','লক্ষ্মীপুর','নোয়াখালী','ফেনী','খাগড়াছড়ি','রাঙ্গামাটি','বান্দরবান','সিলেট','মৌলভীবাজার','হবিগঞ্জ','সুনামগঞ্জ','রাজশাহী','বগুড়া','পাবনা','সিরাজগঞ্জ','নাটোর','নওগাঁ','চাঁপাইনবাবগঞ্জ','জয়পুরহাট','খুলনা','যশোর','সাতক্ষীরা','বাগেরহাট','ঝিনাইদহ','মাগুরা','নড়াইল','কুষ্টিয়া','চুয়াডাঙ্গা','মেহেরপুর','বরিশাল','পটুয়াখালী','ভোলা','পিরোজপুর','বরগুনা','ঝালকাঠি','রংপুর','দিনাজপুর','গাইবান্ধা','কুড়িগ্রাম','লালমনিরহাট','নীলফামারী','পঞ্চগড়','ঠাকুরগাঁও','ময়মনসিংহ','জামালপুর','নেত্রকোণা','শেরপুর','বিদেশ / অন্যান্য'];
+
+          // Bangladesh Holidays 2026-2027
+          const BD_HOLIDAYS = {
+            '2026-12-31': 'বর্ষসমাপ্তি / ব্যাংক হলিডে',
+            '2027-01-01': 'ইংরেজি নববর্ষ ২০২৭',
+            '2027-01-24': 'পবিত্র শবে বরাত (সরকারি ছুটি)*',
+            '2027-02-11': 'শ্রী শ্রী সরস্বতী পূজা (উৎসব)',
+            '2027-02-21': 'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস (সরকারি ছুটি)',
+            '2027-03-05': 'জুমাতুল বিদা (সরকারি ছুটি)',
+            '2027-03-07': 'পবিত্র শবে কদর (সরকারি ছুটি)*',
+            '2027-03-08': 'ঈদুল ফিতর ছুটি (সরকারি ছুটি)*',
+            '2027-03-09': 'ঈদুল ফিতর ছুটি (সরকারি ছুটি)*',
+            '2027-03-10': 'পবিত্র ঈদুল ফিতর (সরকারি ছুটি)*',
+            '2027-03-11': 'ঈদুল ফিতর ছুটি (সরকারি ছুটি)*',
+            '2027-03-12': 'ঈদুল ফিতর ছুটি (সরকারি ছুটি)*',
+            '2027-03-22': 'দোলযাত্রা / হোলি (উৎসব)',
+            '2027-03-26': 'মহান স্বাধীনতা ও জাতীয় দিবস (সরকারি ছুটি)',
+            '2027-04-13': 'চৈত্র সংক্রান্তি (উৎসব)',
+            '2027-04-14': 'পহেলা বৈশাখ - বাংলা নববর্ষ ১৪৩৪ (সরকারি ছুটি)',
+            '2027-05-01': 'মহান মে দিবস (সরকারি ছুটি)',
+            '2027-05-15': 'ঈদুল আজহা ছুটি (সরকারি ছুটি)*',
+            '2027-05-16': 'ঈদুল আজহা ছুটি (সরকারি ছুটি)*',
+            '2027-05-17': 'পবিত্র ঈদুল আজহা (সরকারি ছুটি)*',
+            '2027-05-18': 'ঈদুল আজহা ছুটি (সরকারি ছুটি)*',
+            '2027-05-19': 'ঈদুল আজহা ছুটি (সরকারি ছুটি)*',
+            '2027-05-20': 'ঈদুল আজহা ও বৌদ্ধ পূর্ণিমা (সরকারি ছুটি)*',
+            '2027-06-16': 'পবিত্র আশুরা (সরকারি ছুটি)*',
+            '2027-08-05': 'জুলাই গণ-অভ্যুত্থান দিবস (সরকারি ছুটি)',
+            '2027-08-15': 'পবিত্র ঈদে মিলাদুন্নবী (সা.) (সরকারি ছুটি)*',
+            '2027-08-25': 'শুভ জন্মাষ্টমী (সরকারি ছুটি)',
+            '2027-10-09': 'শারদীয় দুর্গাপূজা - মহানবমী (সরকারি ছুটি)',
+            '2027-10-10': 'বিজয়া দশমী (সরকারি ছুটি)',
+            '2027-11-07': 'জাতীয় বিপ্লব ও সংহতি দিবস (সরকারি ছুটি)',
+            '2027-12-16': 'মহান বিজয় দিবস (সরকারি ছুটি)',
+            '2027-12-25': 'শুভ বড়দিন (সরকারি ছুটি)'
+          };
+
+          const FOLDERS = {
+            tantrik: { title: 'তান্ত্রিক কবিরাজী কাজ', prefix: 'TKSRSKTM:', icon: '🔮', thanks: 'Kabiraji Tantra Mantra এর সেবা ও পরামর্শ গ্রহণ করার জন্য আপনাকে অসংখ্য ধন্যবাদ।' },
+            books: { title: 'বইয়ের কাস্টমার', prefix: 'BIHKTM:', icon: '📚', thanks: 'Kabiraji Tantra Mantra এর সেবা গ্রহণ করার জন্য আপনাকে অসংখ্য ধন্যবাদ।' },
+            items: { title: 'কাজের জিনিসপত্র', prefix: 'TJKTM:', icon: '🏺', thanks: 'Kabiraji Tantra Mantra এর সেবা গ্রহণ করার জন্য আপনাকে অসংখ্য ধন্যবাদ।' },
+            pdf: { title: 'পিডিএফ বিক্রয়ের তালিকা', prefix: 'PDFIHKTM:', icon: '📄', thanks: 'Kabiraji Tantra Mantra এর সেবা গ্রহণ করার জন্য আপনাকে অসংখ্য ধন্যবাদ।' }
+          };
+
+          let db;
+          let allRecords = [];
+          let settings = { gmail: '', pin: '', hijriOffset: -1 };
+          let currentView = 'home'; // home | folder | form | ledger
+          let activeFolder = 'tantrik';
+          let editingId = null;
+          let searchQuery = '';
+          let tempPhotos = [];
+          let tempItems = [{ name: '', qty: '1' }];
+          let ledgerMonth = new Date().toISOString().slice(0, 7);
+
+          // IndexedDB Init
+          function initDB() {
+            return new Promise((resolve, reject) => {
+              const req = indexedDB.open('kabiraji_private_db', 1);
+              req.onupgradeneeded = (e) => {
+                const d = e.target.result;
+                if (!d.objectStoreNames.contains('records')) {
+                  d.createObjectStore('records', { keyPath: 'id' });
+                }
+                if (!d.objectStoreNames.contains('settings')) {
+                  d.createObjectStore('settings', { keyPath: 'key' });
+                }
+              };
+              req.onsuccess = (e) => { db = e.target.result; resolve(); };
+              req.onerror = (e) => reject(e);
+            });
+          }
+
+          async function loadData() {
+            await initDB();
+            allRecords = await new Promise((res) => {
+              const tx = db.transaction('records', 'readonly');
+              const req = tx.objectStore('records').getAll();
+              req.onsuccess = () => res(req.result || []);
+            });
+            const savedSettings = await new Promise((res) => {
+              const tx = db.transaction('settings', 'readonly');
+              const req = tx.objectStore('settings').get('app_settings');
+              req.onsuccess = () => res(req.result ? req.result.value : null);
+            });
+            if (savedSettings) settings = { ...settings, ...savedSettings };
+          }
+
+          function saveRecordDB(rec) {
+            return new Promise((res) => {
+              const tx = db.transaction('records', 'readwrite');
+              tx.objectStore('records').put(rec);
+              tx.oncomplete = () => res();
+            });
+          }
+
+          function deleteRecordDB(id) {
+            return new Promise((res) => {
+              const tx = db.transaction('records', 'readwrite');
+              tx.objectStore('records').delete(id);
+              tx.oncomplete = () => res();
+            });
+          }
+
+          function saveSettingsDB() {
+            return new Promise((res) => {
+              const tx = db.transaction('settings', 'readwrite');
+              tx.objectStore('settings').put({ key: 'app_settings', value: settings });
+              tx.oncomplete = () => res();
+            });
+          }
+
+          // Bangla Academy 2019 Revised Calendar Conversion
+          function getBanglaDate(date) {
+            const y = date.getFullYear();
+            const m = date.getMonth() + 1;
+            const d = date.getDate();
+            const isBeforePohela = (m < 4) || (m === 4 && d < 14);
+            const bnYear = isBeforePohela ? (y - 594) : (y - 593);
+            const startGregYear = isBeforePohela ? (y - 1) : y;
+            const pohela = new Date(startGregYear, 3, 14);
+            const current = new Date(y, m - 1, d);
+            let diff = Math.round((current - pohela) / 86400000);
+            const febYear = startGregYear + 1;
+            const isLeap = (febYear % 4 === 0 && febYear % 100 !== 0) || (febYear % 400 === 0);
+            const monthDays = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, isLeap ? 30 : 29, 30];
+            let mIdx = 0;
+            while (mIdx < 11 && diff >= monthDays[mIdx]) {
+              diff -= monthDays[mIdx];
+              mIdx++;
+            }
+            return `${toBn(diff + 1)} ${BN_MONTHS[mIdx]} ${toBn(bnYear)}`;
+          }
+
+          function getHijriString(date) {
+            const y = date.getFullYear();
+            const m = date.getMonth() + 1;
+            const d = date.getDate();
+            if (window.AndroidBridge && window.AndroidBridge.getHijriDate) {
+              const raw = window.AndroidBridge.getHijriDate(y, m, d, settings.hijriOffset || 0);
+              if (raw && raw.includes('|')) {
+                const [hd, hm, hy] = raw.split('|').map(Number);
+                return `${toBn(hd)} ${AR_MONTHS[hm] || ''} ${toBn(hy)}`;
+              }
+            }
+            return 'হিজরি ক্যালেন্ডার';
+          }
+
+          function getLunarPanjika(date) {
+            const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
+            const nowUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 6, 0, 0);
+            const synodic = 29.53058867 * 86400000;
+            const ageDays = (((nowUtc - ref) % synodic) + synodic) % synodic / 86400000;
+            if (ageDays <= 1.1 || ageDays >= 28.4) return '🌑 আজ অমাবস্যা';
+            if (ageDays >= 13.7 && ageDays <= 15.8) return '🌕 আজ পূর্ণিমা';
+            if (ageDays >= 10.2 && ageDays <= 11.5) return '🌙 শুক্ল একাদশী';
+            if (ageDays >= 24.9 && ageDays <= 26.2) return '🌘 কৃষ্ণ একাদশী';
+            return ageDays < 14.76 ? `🌒 শুক্লপক্ষ (চাঁদ দিন ${toBn(Math.floor(ageDays) + 1)})` : `🌖 কৃষ্ণপক্ষ (চাঁদ দিন ${toBn(Math.floor(ageDays) + 1)})`;
+          }
+
+          function getDateStrings(date = new Date()) {
+            const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            const enStr = `${toBn(date.getDate())} ${EN_MONTHS[date.getMonth()]} ${toBn(date.getFullYear())}`;
+            const bnStr = getBanglaDate(date);
+            const arStr = getHijriString(date);
+            const weekday = WEEKDAYS[date.getDay()];
+            const moon = getLunarPanjika(date);
+            const holiday = BD_HOLIDAYS[iso] || (date.getDay() === 5 ? 'সাপ্তাহিক ছুটি (শুক্রবার)' : null);
+            return { iso, enStr, bnStr, arStr, weekday, moon, holiday };
+          }
+
+          function getNextSerial(folderKey) {
+            const prefix = FOLDERS[folderKey].prefix;
+            const list = allRecords.filter(r => r.folder === folderKey);
+            let maxNum = 0;
+            list.forEach(r => {
+              const part = (r.serial || '').replace(prefix, '');
+              const num = parseInt(part, 10);
+              if (!isNaN(num) && num > maxNum) maxNum = num;
+            });
+            const next = maxNum + 1;
+            return prefix + String(next).padStart(4, '0');
+          }
+
+          // Navigation & Rendering
+          function goHome() {
+            currentView = 'home';
+            editingId = null;
+            render();
+          }
+
+          function openFolder(folderKey) {
+            activeFolder = folderKey;
+            currentView = 'folder';
+            searchQuery = '';
+            render();
+          }
+
+          function openLedger() {
+            currentView = 'ledger';
+            render();
+          }
+
+          function openNewForm(folderKey) {
+            activeFolder = folderKey;
+            editingId = null;
+            tempPhotos = [];
+            tempItems = [{ name: '', qty: '1' }];
+            currentView = 'form';
+            render();
+          }
+
+          function openEditForm(id) {
+            const rec = allRecords.find(r => r.id === id);
+            if (!rec) return;
+            activeFolder = rec.folder;
+            editingId = id;
+            tempPhotos = [...(rec.photos || [])];
+            tempItems = (rec.items && rec.items.length) ? JSON.parse(JSON.stringify(rec.items)) : [{ name: '', qty: '1' }];
+            currentView = 'form';
+            render();
+          }
+
+          window.handleAndroidBack = function () {
+            if (!document.getElementById('imgViewerOverlay').classList.contains('hidden')) {
+              document.getElementById('imgViewerOverlay').classList.add('hidden');
+              return 'handled';
+            }
+            if (!document.getElementById('modalOverlay').classList.contains('hidden')) {
+              closeModal();
+              return 'handled';
+            }
+            if (currentView === 'form') {
+              currentView = 'folder';
+              render();
+              return 'handled';
+            }
+            if (currentView === 'folder' || currentView === 'ledger') {
+              goHome();
+              return 'handled';
+            }
+            return 'exit';
+          };
+
+          function render() {
+            const badge = document.getElementById('ownerBadge');
+            badge.innerText = settings.gmail ? `● ${settings.gmail}` : '● প্রাইভেট ডিজিটাল নোটপ্যাড';
+
+            const box = document.getElementById('mainContainer');
+            if (currentView === 'home') box.innerHTML = renderHome();
+            else if (currentView === 'folder') box.innerHTML = renderFolder();
+            else if (currentView === 'form') box.innerHTML = renderForm();
+            else if (currentView === 'ledger') box.innerHTML = renderLedger();
+          }
+
+          function renderHome() {
+            const dt = getDateStrings(new Date());
+            const count = (k) => allRecords.filter(r => r.folder === k).length;
+            const curMonth = dt.iso.slice(0, 7);
+            const mIncome = computeMonthStats(curMonth).totalIncome;
+
+            return `
+              <div class="calendar-card">
+                <div class="cal-top">
+                  <span style="font-size:12px;color:var(--gold-light);font-weight:700;">আজকের পঞ্জিকা ও তারিখ</span>
+                  <span class="day-pill">আজ ${dt.weekday}</span>
+                </div>
+                <div class="cal-grid">
+                  <div class="cal-box"><div class="cal-label">ইংরেজি</div><div class="cal-val">${dt.enStr}</div></div>
+                  <div class="cal-box"><div class="cal-label">বাংলা</div><div class="cal-val">${dt.bnStr}</div></div>
+                  <div class="cal-box"><div class="cal-label">আরবি</div><div class="cal-val">${dt.arStr}</div></div>
+                </div>
+                <div class="panjika-bar">
+                  <span class="badge-moon">${dt.moon}</span>
+                  ${dt.holiday ? `<span class="badge-holiday">🚩 ${dt.holiday}</span>` : `<span class="badge-normal">✓ আজ স্বাভাবিক কর্মদিবস</span>`}
+                </div>
+              </div>
+
+              <div class="section-title">আপনার কাজের ফোল্ডারসমূহ</div>
+              <div class="folder-grid">
+                <div class="folder-card" onclick="openFolder('tantrik')">
+                  <div class="folder-icon">🔮</div>
+                  <div class="folder-name">০১. তান্ত্রিক কবিরাজী কাজ</div>
+                  <div class="folder-meta">মোট ফাইল: ${toBn(count('tantrik'))} টি</div>
+                </div>
+                <div class="folder-card" onclick="openFolder('books')">
+                  <div class="folder-icon">📚</div>
+                  <div class="folder-name">০২. বইয়ের কাস্টমার</div>
+                  <div class="folder-meta">মোট ফাইল: ${toBn(count('books'))} টি</div>
+                </div>
+                <div class="folder-card" onclick="openFolder('items')">
+                  <div class="folder-icon">🏺</div>
+                  <div class="folder-name">০৩. কাজের জিনিসপত্র</div>
+                  <div class="folder-meta">মোট ফাইল: ${toBn(count('items'))} টি</div>
+                </div>
+                <div class="folder-card" onclick="openFolder('pdf')">
+                  <div class="folder-icon">📄</div>
+                  <div class="folder-name">০৪. পিডিএফ বিক্রয়</div>
+                  <div class="folder-meta">মোট ফাইল: ${toBn(count('pdf'))} টি</div>
+                </div>
+                <div class="folder-card wide" onclick="openLedger()">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                      <div class="folder-name" style="font-size:15px;">📊 ০৫. মাসিক ও বাৎসরিক আয়-ব্যয় হিসাব</div>
+                      <div class="folder-meta">চলতি মাসের মোট আয়: <strong style="color:var(--gold);">৳ ${toBn(mIncome)}</strong></div>
+                    </div>
+                    <span style="font-size:22px;color:var(--gold);">➔</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-title">নিরাপত্তা ও ব্যাকআপ</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <button class="btn btn-outline" onclick="doExportBackup()">☁️ ড্রাইভে ব্যাকআপ সেভ</button>
+                <button class="btn btn-outline" onclick="triggerImportBackup()">📥 ব্যাকআপ রিস্টোর</button>
+              </div>
+              <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden" onchange="handleRestoreFile(event)" />
+            `;
+          }
+
+          function renderFolder() {
+            const meta = FOLDERS[activeFolder];
+            const list = allRecords
+              .filter(r => r.folder === activeFolder)
+              .filter(r => {
+                if (!searchQuery) return true;
+                const q = searchQuery.toLowerCase();
+                return (r.name || '').toLowerCase().includes(q) ||
+                       (r.serial || '').toLowerCase().includes(q) ||
+                       (r.phone || '').toLowerCase().includes(q);
+              })
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            let cards = list.map(r => {
+              let badgeHtml = '';
+              if (activeFolder === 'books' || activeFolder === 'items') {
+                if (r.parcelStatus === 'accepted') badgeHtml = `<span class="status-done">✓ DONE</span>`;
+                else if (r.parcelStatus === 'cancelled') badgeHtml = `<span class="status-cancel">✕ ক্যান্সেল</span>`;
+                else badgeHtml = `<span class="status-pending">⏳ চলমান</span>`;
+              }
+              return `
+                <div class="customer-card" onclick="openEditForm('${r.id}')">
+                  <div class="card-top">
+                    <span class="serial-tag">${r.serial}</span>
+                    ${badgeHtml}
+                  </div>
+                  <div style="font-size:15px;font-weight:700;color:#fff;margin:4px 0;">${esc(r.name || 'নামহীন কাস্টমার')}</div>
+                  <div style="font-size:12px;color:var(--muted);">
+                    📞 ${esc(r.phone || 'নম্বর নেই')} (${esc(r.contactApp || 'WhatsApp')}) • 📅 ${esc(r.dateEn || '')}
+                  </div>
+                  <div style="font-size:12px;color:var(--gold-light);margin-top:4px;">
+                    💰 জমা: ৳ ${toBn(r.advance || 0)} ${(r.codAmount && (activeFolder==='books'||activeFolder==='items')) ? `| COD: ৳ ${toBn(r.codAmount)}` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            if (!list.length) {
+              cards = `<div style="text-align:center;padding:36px 14px;color:var(--muted);">এখনো কোনো কাস্টমারের ফাইল নেই। নিচের বাটনে চাপ দিয়ে নতুন ফাইল তৈরি করুন।</div>`;
+            }
+
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <button class="btn btn-outline" onclick="goHome()">← ড্যাশবোর্ড</button>
+                <div style="font-weight:700;color:var(--gold);">${meta.icon} ${meta.title}</div>
+              </div>
+              <div class="search-bar">
+                <input type="text" placeholder="নাম, ফোন বা সিরিয়াল লিখে খুঁজুন..." value="${esc(searchQuery)}" oninput="searchQuery=this.value; render();" />
+                <button class="btn btn-gold" onclick="openNewForm('${activeFolder}')">+ নতুন ফাইল</button>
+              </div>
+              ${cards}
+            `;
+          }
+
+          function renderForm() {
+            const meta = FOLDERS[activeFolder];
+            const existing = editingId ? allRecords.find(r => r.id === editingId) : null;
+            const dt = getDateStrings(new Date());
+
+            const serial = existing ? existing.serial : getNextSerial(activeFolder);
+            const dateEn = existing ? existing.dateEn : `${dt.enStr} (${dt.bnStr})`;
+            const weekday = existing ? existing.weekday : dt.weekday;
+            const name = existing ? (existing.name || '') : '';
+            const phone = existing ? (existing.phone || '') : '';
+            const contactApp = existing ? (existing.contactApp || 'WhatsApp') : 'WhatsApp';
+            const country = existing ? (existing.country || 'বাংলাদেশ') : 'বাংলাদেশ';
+            const village = existing ? (existing.village || '') : '';
+            const thana = existing ? (existing.thana || '') : '';
+            const district = existing ? (existing.district || 'ঢাকা') : 'ঢাকা';
+            const advance = existing ? (existing.advance || '') : '';
+            const payMethod = existing ? (existing.paymentMethod || 'bKash') : 'bKash';
+            const payNumber = existing ? (existing.paymentNumber || '') : '';
+            const courierReq = existing ? (existing.courierRequired || 'না') : 'না';
+            const workDesc = existing ? (existing.workDescription || '') : '';
+            const personalNote = existing ? (existing.personalNote || '') : '';
+            const codAmount = existing ? (existing.codAmount || '') : '';
+            const courierName = existing ? (existing.courierName || 'সুন্দরবন') : 'সুন্দরবন';
+            const deliveryCharge = existing ? (existing.deliveryCharge || '') : '';
+            const parcelStatus = existing ? (existing.parcelStatus || 'pending') : 'pending';
+            const finalNote = existing ? (existing.finalNote || '') : '';
+            const deliveryMedium = existing ? (existing.deliveryMedium || 'WhatsApp') : 'WhatsApp';
+
+            const countryOpts = COUNTRIES.map(c => `<option value="${c}" ${country===c?'selected':''}>${c}</option>`).join('');
+            const distOpts = BD_DISTRICTS.map(d => `<option value="${d}" ${district===d?'selected':''}>${d}</option>`).join('');
+
+            let addressBlock = '';
+            if (activeFolder !== 'pdf') {
+              addressBlock = `
+                <div class="form-group">
+                  <label>কান্ট্রি (দেশ সিলেক্ট)</label>
+                  <select id="f_country">${countryOpts}</select>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label>গ্রাম</label><input id="f_village" value="${esc(village)}" placeholder="গ্রামের নাম" /></div>
+                  <div class="form-group"><label>থানা</label><input id="f_thana" value="${esc(thana)}" placeholder="থানার নাম" /></div>
+                </div>
+                <div class="form-group">
+                  <label>জেলা (সিলেক্ট / আপডেট)</label>
+                  <select id="f_district">${distOpts}</select>
+                </div>
+              `;
+            }
+
+            let specificFields = '';
+            if (activeFolder === 'tantrik') {
+              specificFields = `
+                <div class="form-row">
+                  <div class="form-group"><label>কাজের খরচ অ্যাডভান্স জমা (৳)</label><input type="number" id="f_advance" value="${esc(advance)}" placeholder="টাকা" /></div>
+                  <div class="form-group">
+                    <label>কাজ কুরিয়ার ডেলিভারি জন্য?</label>
+                    <select id="f_courierReq">
+                      <option value="না" ${courierReq==='না'?'selected':''}>না</option>
+                      <option value="হ্যাঁ" ${courierReq==='হ্যাঁ'?'selected':''}>হ্যাঁ</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>পেমেন্ট মাধ্যম</label>
+                    <select id="f_payMethod">
+                      <option ${payMethod==='bKash'?'selected':''}>bKash</option>
+                      <option ${payMethod==='Nagad'?'selected':''}>Nagad</option>
+                      <option ${payMethod==='Rocket'?'selected':''}>Rocket</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label>টাকা পাঠানোর নম্বর</label><input type="tel" id="f_payNumber" value="${esc(payNumber)}" placeholder="01XXXXXXXXX" /></div>
+                </div>
+                <div class="divider"></div>
+                <div class="form-group">
+                  <label>কাজের বিবরণ (কাস্টমার কী কাজ দিয়েছে)</label>
+                  <textarea id="f_workDesc" placeholder="কাজের বিস্তারিত বিবরণ লিখুন...">${esc(workDesc)}</textarea>
+                </div>
+                <div class="divider"></div>
+                <div class="form-group">
+                  <label>আমার কাজের নোটপ্যাড (প্রয়োজনীয় তথ্য ও নিয়ম)</label>
+                  <textarea id="f_personalNote" placeholder="আপনার ব্যক্তিগত কাজের নোট লিখুন...">${esc(personalNote)}</textarea>
+                </div>
+                <div class="divider"></div>
+                <div class="form-group">
+                  <label>কাজের ছবি ও ডেটা আপলোড করুন</label>
+                  <button type="button" class="btn btn-outline btn-block" onclick="document.getElementById('photoInput').click()">📷 গ্যালারি থেকে ছবি যোগ করুন</button>
+                  <input type="file" id="photoInput" accept="image/*" multiple class="hidden" onchange="handlePhotoPick(event)" />
+                  <div class="photo-grid" id="photoGrid">${renderPhotosHtml()}</div>
+                </div>
+              `;
+            } else if (activeFolder === 'books' || activeFolder === 'items') {
+              const itemLabel = activeFolder === 'books' ? 'বই' : 'তান্ত্রিক কাজের জিনিসপত্র';
+              specificFields = `
+                <div class="form-row">
+                  <div class="form-group"><label>${itemLabel} অ্যাডভান্স জমা (৳)</label><input type="number" id="f_advance" value="${esc(advance)}" placeholder="টাকা" /></div>
+                  <div class="form-group"><label>COD কত টাকা (৳)</label><input type="number" id="f_codAmount" value="${esc(codAmount)}" placeholder="বাকি টাকা" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>কোন কুরিয়ার?</label>
+                    <select id="f_courierName">
+                      <option value="সুন্দরবন" ${courierName==='সুন্দরবন'?'selected':''}>সুন্দরবন (Sundarban)</option>
+                      <option value="স্টেডফাস্ট" ${courierName==='স্টেডফাস্ট'?'selected':''}>স্টেডফাস্ট (Steadfast)</option>
+                      <option value="অন্যান্য" ${courierName==='অন্যান্য'?'selected':''}>অন্যান্য</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label>ডেলিভারি চার্জ (৳)</label><input type="number" id="f_deliveryCharge" value="${esc(deliveryCharge)}" placeholder="চার্জ" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>অ্যাডভান্স মাধ্যম</label>
+                    <select id="f_payMethod">
+                      <option ${payMethod==='bKash'?'selected':''}>bKash</option>
+                      <option ${payMethod==='Nagad'?'selected':''}>Nagad</option>
+                      <option ${payMethod==='Rocket'?'selected':''}>Rocket</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label>টাকা পাঠানোর নম্বর</label><input type="tel" id="f_payNumber" value="${esc(payNumber)}" placeholder="01XXXXXXXXX" /></div>
+                </div>
+                <div class="form-group">
+                  <label>পার্সেল স্ট্যাটাস (গ্রহণ নাকি ক্যান্সেল)</label>
+                  <select id="f_parcelStatus">
+                    <option value="pending" ${parcelStatus==='pending'?'selected':''}>⏳ ডেলিভারি চলমান (Pending)</option>
+                    <option value="accepted" ${parcelStatus==='accepted'?'selected':''}>✅ গ্রহণ করেছে (DONE)</option>
+                    <option value="cancelled" ${parcelStatus==='cancelled'?'selected':''}>❌ ক্যান্সেল করেছে (Cancelled)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>ফাইনাল নোট (গ্রহণ করলে DONE লিখুন)</label>
+                  <input id="f_finalNote" value="${esc(finalNote)}" placeholder="যেমন: পার্সেল গ্রহণ সম্পন্ন (DONE)" />
+                </div>
+                <div class="divider"></div>
+                <div class="form-group">
+                  <label>${itemLabel} তালিকা নোটপ্যাড (১ নং লিখলে ২ নং অটো আসবে)</label>
+                  <div id="seqItemsContainer">${renderSeqItemsHtml(itemLabel)}</div>
+                </div>
+              `;
+            } else if (activeFolder === 'pdf') {
+              specificFields = `
+                <div class="form-row">
+                  <div class="form-group"><label>PDF বই ক্রয়ের জমা (৳)</label><input type="number" id="f_advance" value="${esc(advance)}" placeholder="টাকা" /></div>
+                  <div class="form-group">
+                    <label>ডেলিভারি মাধ্যম</label>
+                    <select id="f_deliveryMedium">
+                      <option ${deliveryMedium==='WhatsApp'?'selected':''}>WhatsApp</option>
+                      <option ${deliveryMedium==='Imo'?'selected':''}>Imo</option>
+                      <option ${deliveryMedium==='Telegram'?'selected':''}>Telegram</option>
+                      <option ${deliveryMedium==='Gmail'?'selected':''}>Gmail</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>পেমেন্ট মাধ্যম</label>
+                    <select id="f_payMethod">
+                      <option ${payMethod==='bKash'?'selected':''}>bKash</option>
+                      <option ${payMethod==='Nagad'?'selected':''}>Nagad</option>
+                      <option ${payMethod==='Rocket'?'selected':''}>Rocket</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label>টাকা পাঠানোর নম্বর</label><input type="tel" id="f_payNumber" value="${esc(payNumber)}" placeholder="01XXXXXXXXX" /></div>
+                </div>
+                <div class="divider"></div>
+                <div class="form-group">
+                  <label>PDF বইয়ের তালিকা নোটপ্যাড (১ নং লিখলে ২ নং অটো আসবে)</label>
+                  <div id="seqItemsContainer">${renderSeqItemsHtml('PDF বই')}</div>
+                </div>
+              `;
+            }
+
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <button class="btn btn-outline" onclick="openFolder('${activeFolder}')">← তালিকা</button>
+                <div style="display:flex;gap:6px;">
+                  ${editingId ? `<button class="btn btn-outline" onclick="exportRecordPdf()">📄 PDF / Drive</button>` : ''}
+                  ${editingId ? `<button class="btn btn-danger" onclick="deleteCurrent()">🗑️</button>` : ''}
+                </div>
+              </div>
+
+              <div class="calendar-card">
+                <div class="form-row">
+                  <div class="form-group"><label>সিরিয়াল নম্বর (অটো)</label><input id="f_serial" value="${esc(serial)}" readonly /></div>
+                  <div class="form-group"><label>বার (অটো)</label><input id="f_weekday" value="${esc(weekday)}" readonly /></div>
+                </div>
+                <div class="form-group"><label>তারিখ (অটো ইংরেজি ও বাংলা)</label><input id="f_dateEn" value="${esc(dateEn)}" readonly /></div>
+
+                <div class="form-group"><label>কাস্টমারের নাম</label><input id="f_name" value="${esc(name)}" placeholder="সম্পূর্ণ নাম লিখুন" /></div>
+                <div class="form-row">
+                  <div class="form-group"><label>ফোন নাম্বার</label><input type="tel" id="f_phone" value="${esc(phone)}" placeholder="01XXXXXXXXX" /></div>
+                  <div class="form-group">
+                    <label>যোগাযোগ মাধ্যম</label>
+                    <select id="f_contactApp">
+                      <option ${contactApp==='WhatsApp'?'selected':''}>WhatsApp</option>
+                      <option ${contactApp==='Imo'?'selected':''}>Imo</option>
+                    </select>
+                  </div>
+                </div>
+                ${phone ? `
+                  <div style="display:flex;gap:8px;margin-bottom:12px;">
+                    <a class="btn btn-outline" style="flex:1;text-decoration:none;" href="tel:${esc(phone)}">📞 কল করুন</a>
+                    <a class="btn btn-emerald" style="flex:1;text-decoration:none;" href="https://wa.me/${esc(phone.replace(/[^0-9]/g,''))}" target="_blank">💬 WhatsApp</a>
+                  </div>` : ''}
+
+                ${addressBlock}
+                ${specificFields}
+
+                <div class="thanks-box">${meta.thanks}</div>
+                <button class="btn btn-gold btn-block" style="margin-top:14px;" onclick="saveForm()">💾 ফাইল সংরক্ষণ / আপডেট করুন</button>
+              </div>
+            `;
+          }
+
+          function renderSeqItemsHtml(label) {
+            return tempItems.map((it, idx) => `
+              <div class="seq-row">
+                <span class="seq-num">${toBn(idx + 1)}.</span>
+                <input class="seq-name" placeholder="${toBn(idx + 1)} নং ${label} এর নাম" value="${esc(it.name)}"
+                  oninput="onSeqInput(${idx}, 'name', this.value, '${label}')" />
+                <input class="seq-qty" type="number" placeholder="কয়টি" value="${esc(it.qty)}"
+                  oninput="onSeqInput(${idx}, 'qty', this.value, '${label}')" />
+              </div>
+            `).join('');
+          }
+
+          function onSeqInput(idx, field, val, label) {
+            tempItems[idx][field] = val;
+            const last = tempItems[tempItems.length - 1];
+            if (last.name.trim() !== '') {
+              tempItems.push({ name: '', qty: '1' });
+              const c = document.getElementById('seqItemsContainer');
+              c.innerHTML = renderSeqItemsHtml(label);
+              const inputs = c.querySelectorAll('.seq-name');
+              if (inputs[idx]) {
+                inputs[idx].focus();
+                const len = inputs[idx].value.length;
+                inputs[idx].setSelectionRange(len, len);
+              }
+            }
+          }
+
+          function renderPhotosHtml() {
+            return tempPhotos.map((src, i) => `
+              <div class="photo-item">
+                <img src="${src}" onclick="viewPhoto('${src}')" />
+                <button type="button" class="photo-del" onclick="removePhoto(${i})">✕</button>
+              </div>
+            `).join('');
+          }
+
+          function viewPhoto(src) {
+            document.getElementById('imgViewerSrc').src = src;
+            document.getElementById('imgViewerOverlay').classList.remove('hidden');
+          }
+
+          function removePhoto(idx) {
+            tempPhotos.splice(idx, 1);
+            document.getElementById('photoGrid').innerHTML = renderPhotosHtml();
+          }
+
+          function handlePhotoPick(event) {
+            const files = Array.from(event.target.files || []);
+            files.forEach(file => {
+              const reader = new FileReader();
+              reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                  const maxDim = 900;
+                  let w = img.width, h = img.height;
+                  if (w > maxDim || h > maxDim) {
+                    if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                    else { w = Math.round(w * maxDim / h); h = maxDim; }
+                  }
+                  const canvas = document.createElement('canvas');
+                  canvas.width = w; canvas.height = h;
+                  canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                  tempPhotos.push(canvas.toDataURL('image/jpeg', 0.72));
+                  document.getElementById('photoGrid').innerHTML = renderPhotosHtml();
+                };
+                img.src = e.target.result;
+              };
+              reader.readAsDataURL(file);
+            });
+          }
+
+          async function saveForm() {
+            const existing = editingId ? allRecords.find(r => r.id === editingId) : null;
+            const now = new Date();
+            const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const cleanItems = tempItems.filter(it => it.name.trim() !== '');
+
+            const rec = {
+              id: existing ? existing.id : ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              folder: activeFolder,
+              serial: document.getElementById('f_serial').value,
+              dateEn: document.getElementById('f_dateEn').value,
+              weekday: document.getElementById('f_weekday').value,
+              createdIso: existing ? existing.createdIso : iso,
+              createdAt: existing ? existing.createdAt : Date.now(),
+              name: document.getElementById('f_name').value.trim(),
+              phone: document.getElementById('f_phone').value.trim(),
+              contactApp: document.getElementById('f_contactApp').value,
+              advance: Number(document.getElementById('f_advance').value || 0),
+              paymentMethod: document.getElementById('f_payMethod').value,
+              paymentNumber: document.getElementById('f_payNumber').value.trim()
+            };
+
+            if (activeFolder !== 'pdf') {
+              rec.country = document.getElementById('f_country').value;
+              rec.village = document.getElementById('f_village').value.trim();
+              rec.thana = document.getElementById('f_thana').value.trim();
+              rec.district = document.getElementById('f_district').value;
+            }
+            if (activeFolder === 'tantrik') {
+              rec.courierRequired = document.getElementById('f_courierReq').value;
+              rec.workDescription = document.getElementById('f_workDesc').value;
+              rec.personalNote = document.getElementById('f_personalNote').value;
+              rec.photos = [...tempPhotos];
+            } else if (activeFolder === 'books' || activeFolder === 'items') {
+              rec.codAmount = Number(document.getElementById('f_codAmount').value || 0);
+              rec.courierName = document.getElementById('f_courierName').value;
+              rec.deliveryCharge = Number(document.getElementById('f_deliveryCharge').value || 0);
+              rec.parcelStatus = document.getElementById('f_parcelStatus').value;
+              rec.finalNote = document.getElementById('f_finalNote').value.trim();
+              rec.items = cleanItems;
+            } else if (activeFolder === 'pdf') {
+              rec.deliveryMedium = document.getElementById('f_deliveryMedium').value;
+              rec.items = cleanItems;
+            }
+
+            await saveRecordDB(rec);
+            await loadData();
+            editingId = rec.id;
+            alert('ফাইলটি সফলভাবে সংরক্ষণ করা হয়েছে!');
+            openFolder(activeFolder);
+          }
+
+          async function deleteCurrent() {
+            if (!editingId) return;
+            if (!confirm('আপনি কি নিশ্চিতভাবে এই কাস্টমারের ফাইলটি মুছতে চান?')) return;
+            await deleteRecordDB(editingId);
+            await loadData();
+            openFolder(activeFolder);
+          }
+
+          // Ledger Computation
+          function computeMonthStats(ym) {
+            const list = allRecords.filter(r => (r.createdIso || '').startsWith(ym));
+            let tantrikInc = 0, booksInc = 0, booksQty = 0, itemsInc = 0, itemsQty = 0, pdfInc = 0, pdfQty = 0, courierCost = 0;
+
+            list.forEach(r => {
+              const adv = Number(r.advance || 0);
+              const cod = (r.parcelStatus === 'accepted') ? Number(r.codAmount || 0) : 0;
+              const qtySum = (r.items || []).reduce((s, it) => s + (Number(it.qty) || 1), 0);
+
+              if (r.folder === 'tantrik') tantrikInc += adv;
+              else if (r.folder === 'books') { booksInc += (adv + cod); booksQty += qtySum; courierCost += Number(r.deliveryCharge || 0); }
+              else if (r.folder === 'items') { itemsInc += (adv + cod); itemsQty += qtySum; courierCost += Number(r.deliveryCharge || 0); }
+              else if (r.folder === 'pdf') { pdfInc += adv; pdfQty += qtySum; }
+            });
+
+            return {
+              tantrikInc, booksInc, booksQty, itemsInc, itemsQty, pdfInc, pdfQty, courierCost,
+              totalIncome: tantrikInc + booksInc + itemsInc + pdfInc
+            };
+          }
+
+          function renderLedger() {
+            const year = ledgerMonth.slice(0, 4);
+            const monthsSet = new Set([ledgerMonth, new Date().toISOString().slice(0, 7)]);
+            allRecords.forEach(r => { if (r.createdIso) monthsSet.add(r.createdIso.slice(0, 7)); });
+            const allMonths = Array.from(monthsSet).sort().reverse();
+
+            let yearIncome = 0;
+            allMonths.filter(m => m.startsWith(year)).forEach(m => { yearIncome += computeMonthStats(m).totalIncome; });
+
+            const st = computeMonthStats(ledgerMonth);
+            const monthOptions = allMonths.map(m => {
+              const [y, mo] = m.split('-');
+              return `<option value="${m}" ${m===ledgerMonth?'selected':''}>${EN_MONTHS[Number(mo)-1]} ${toBn(y)}</option>`;
+            }).join('');
+
+            const historyRows = allMonths.map(m => {
+              const [y, mo] = m.split('-');
+              const ms = computeMonthStats(m);
+              return `
+                <div class="customer-card" onclick="ledgerMonth='${m}'; render();">
+                  <div class="card-top">
+                    <strong style="color:var(--gold-light);">${EN_MONTHS[Number(mo)-1]} ${toBn(y)}</strong>
+                    <strong style="color:var(--emerald);">আয়: ৳ ${toBn(ms.totalIncome)}</strong>
+                  </div>
+                  <div style="font-size:11px;color:var(--muted);">
+                    কাজ: ৳${toBn(ms.tantrikInc)} | বই (${toBn(ms.booksQty)}টি): ৳${toBn(ms.booksInc)} | জিনিস (${toBn(ms.itemsQty)}টি): ৳${toBn(ms.itemsInc)} | PDF (${toBn(ms.pdfQty)}টি): ৳${toBn(ms.pdfInc)} | কুরিয়ার চার্জ: ৳${toBn(ms.courierCost)}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <button class="btn btn-outline" onclick="goHome()">← ড্যাশবোর্ড</button>
+                <button class="btn btn-gold" onclick="exportLedgerPdf()">📄 রিপোর্ট PDF</button>
+              </div>
+
+              <div class="form-group">
+                <label>মাস নির্বাচন করুন</label>
+                <select onchange="ledgerMonth=this.value; render();">${monthOptions}</select>
+              </div>
+
+              <div class="stat-grid">
+                <div class="stat-box" style="grid-column:span 2;background:linear-gradient(135deg,#17233B,#0B1120);border-color:var(--gold);">
+                  <div class="stat-lbl">নির্বাচিত মাসের মোট ইনকাম</div>
+                  <div class="stat-val" style="font-size:24px;">৳ ${toBn(st.totalIncome)}</div>
+                  <div class="stat-sub">${toBn(year)} সালের বাৎসরিক মোট আয়: ৳ ${toBn(yearIncome)}</div>
+                </div>
+                <div class="stat-box"><div class="stat-lbl">🔮 তান্ত্রিক কবিরাজী কাজ</div><div class="stat-val">৳ ${toBn(st.tantrikInc)}</div></div>
+                <div class="stat-box"><div class="stat-lbl">📚 বই বিক্রয়</div><div class="stat-val">৳ ${toBn(st.booksInc)}</div><div class="stat-sub">মোট বই: ${toBn(st.booksQty)} টি</div></div>
+                <div class="stat-box"><div class="stat-lbl">🏺 জিনিসপত্র বিক্রয়</div><div class="stat-val">৳ ${toBn(st.itemsInc)}</div><div class="stat-sub">মোট জিনিস: ${toBn(st.itemsQty)} টি</div></div>
+                <div class="stat-box"><div class="stat-lbl">📄 পিডিএফ বিক্রয়</div><div class="stat-val">৳ ${toBn(st.pdfInc)}</div><div class="stat-sub">মোট পিডিএফ: ${toBn(st.pdfQty)} টি</div></div>
+                <div class="stat-box" style="grid-column:span 2;"><div class="stat-lbl">🚚 মোট কুরিয়ার সার্ভিস চার্জ ব্যয়</div><div class="stat-val" style="color:#FCA5A5;">৳ ${toBn(st.courierCost)}</div></div>
+              </div>
+
+              <div class="section-title">মাসিক হিসাবের হিস্টোরি</div>
+              ${historyRows}
+            `;
+          }
+
+          // PDF Generation (Record & Ledger)
+          function exportRecordPdf() {
+            const r = allRecords.find(x => x.id === editingId);
+            if (!r) return;
+            const meta = FOLDERS[r.folder];
+            let itemsHtml = '';
+            if (r.items && r.items.length) {
+              itemsHtml = `<div class="p-box"><strong>তালিকা:</strong><br/>` +
+                r.items.map((it, i) => `${toBn(i+1)}. ${esc(it.name)} — ${toBn(it.qty)} টি`).join('<br/>') + `</div>`;
+            }
+            let photosHtml = '';
+            if (r.photos && r.photos.length) {
+              photosHtml = `<div class="p-photos"><strong>সংযুক্ত ছবি:</strong><br/>` + r.photos.map(p => `<img src="${p}" />`).join('') + `</div>`;
+            }
+
+            document.getElementById('printArea').innerHTML = `
+              <div class="p-header">
+                <div class="p-title">Kabiraji Tantra Mantra (KTM)</div>
+                <div class="p-sub">${meta.title} • সিরিয়াল: ${esc(r.serial)}</div>
+              </div>
+              <table class="p-table">
+                <tr><th>তারিখ ও বার</th><td>${esc(r.dateEn)} | ${esc(r.weekday)}</td></tr>
+                <tr><th>কাস্টমারের নাম</th><td>${esc(r.name)}</td></tr>
+                <tr><th>ফোন ও মাধ্যম</th><td>${esc(r.phone)} (${esc(r.contactApp)})</td></tr>
+                ${r.folder !== 'pdf' ? `<tr><th>ঠিকানা</th><td>গ্রাম: ${esc(r.village)}, থানা: ${esc(r.thana)}, জেলা: ${esc(r.district)}, ${esc(r.country)}</td></tr>` : ''}
+                <tr><th>জমা / পেমেন্ট</th><td>৳ ${toBn(r.advance)} (${esc(r.paymentMethod)} - ${esc(r.paymentNumber)})</td></tr>
+                ${(r.folder==='books'||r.folder==='items') ? `<tr><th>COD ও কুরিয়ার</th><td>COD: ৳ ${toBn(r.codAmount)} | কুরিয়ার: ${esc(r.courierName)} | চার্জ: ৳ ${toBn(r.deliveryCharge)} | স্ট্যাটাস: ${esc(r.finalNote || r.parcelStatus)}</td></tr>` : ''}
+                ${r.folder==='pdf' ? `<tr><th>ডেলিভারি মাধ্যম</th><td>${esc(r.deliveryMedium)}</td></tr>` : ''}
+                ${r.folder==='tantrik' ? `<tr><th>কুরিয়ার ডেলিভারি</th><td>${esc(r.courierRequired)}</td></tr>` : ''}
+              </table>
+              ${r.workDescription ? `<div class="p-box"><strong>কাজের বিবরণ:</strong><br/>${esc(r.workDescription).replace(/\n/g,'<br/>')}</div>` : ''}
+              ${r.personalNote ? `<div class="p-box"><strong>নোটপ্যাড:</strong><br/>${esc(r.personalNote).replace(/\n/g,'<br/>')}</div>` : ''}
+              ${itemsHtml}
+              ${photosHtml}
+              <div class="p-thanks">${meta.thanks}</div>
+            `;
+            setTimeout(() => {
+              if (window.AndroidBridge) window.AndroidBridge.printCurrentPage(`${r.serial}_${r.name || 'Record'}`);
+            }, 120);
+          }
+
+          function exportLedgerPdf() {
+            const st = computeMonthStats(ledgerMonth);
+            const [y, mo] = ledgerMonth.split('-');
+            document.getElementById('printArea').innerHTML = `
+              <div class="p-header">
+                <div class="p-title">Kabiraji Tantra Mantra — মাসিক হিসাব রিপোর্ট</div>
+                <div class="p-sub">${EN_MONTHS[Number(mo)-1]} ${toBn(y)}</div>
+              </div>
+              <table class="p-table">
+                <tr><th>মাসের মোট ইনকাম</th><td><strong>৳ ${toBn(st.totalIncome)}</strong></td></tr>
+                <tr><th>তান্ত্রিক কবিরাজী কাজ</th><td>৳ ${toBn(st.tantrikInc)}</td></tr>
+                <tr><th>বই বিক্রয়</th><td>৳ ${toBn(st.booksInc)} (${toBn(st.booksQty)} টি বই)</td></tr>
+                <tr><th>জিনিসপত্র বিক্রয়</th><td>৳ ${toBn(st.itemsInc)} (${toBn(st.itemsQty)} টি জিনিস)</td></tr>
+                <tr><th>পিডিএফ বিক্রয়</th><td>৳ ${toBn(st.pdfInc)} (${toBn(st.pdfQty)} টি পিডিএফ)</td></tr>
+                <tr><th>মোট কুরিয়ার চার্জ ব্যয়</th><td>৳ ${toBn(st.courierCost)}</td></tr>
+              </table>
+              <div class="p-thanks">Kabiraji Tantra Mantra — প্রাইভেট বিজনেস লেজার</div>
+            `;
+            setTimeout(() => {
+              if (window.AndroidBridge) window.AndroidBridge.printCurrentPage(`KTM_Ledger_${ledgerMonth}`);
+            }, 120);
+          }
+
+          // Backup & Restore
+          function doExportBackup() {
+            const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), settings, records: allRecords });
+            const fname = `KTM_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            if (window.AndroidBridge) window.AndroidBridge.exportBackup(payload, fname);
+          }
+
+          function triggerImportBackup() {
+            document.getElementById('restoreFileInput').click();
+          }
+
+          function handleRestoreFile(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+              try {
+                const parsed = JSON.parse(ev.target.result);
+                if (Array.isArray(parsed.records)) {
+                  for (const rec of parsed.records) await saveRecordDB(rec);
+                  if (parsed.settings) { settings = { ...settings, ...parsed.settings }; await saveSettingsDB(); }
+                  await loadData();
+                  alert(`সফলভাবে ${toBn(parsed.records.length)} টি ফাইল রিস্টোর হয়েছে!`);
+                  render();
+                }
+              } catch (err) { alert('সঠিক ব্যাকআপ ফাইল নয়!'); }
+            };
+            reader.readAsText(f);
+          }
+
+          // Modals: Holidays & Settings
+          function openCalendarModal() {
+            const rows = Object.entries(BD_HOLIDAYS).map(([d, name]) =>
+              `<div style="padding:7px 0;border-bottom:1px dashed rgba(255,255,255,0.1);font-size:12px;">
+                <strong style="color:var(--gold);">${toBn(d)}</strong><br/>${name}
+              </div>`
+            ).join('');
+            showModal(`<h3 style="color:var(--gold);margin-top:0;">📅 সরকারি ছুটি ও উৎসব (২০২৭)</h3>${rows}<button class="btn btn-gold btn-block" style="margin-top:12px;" onclick="closeModal()">বন্ধ করুন</button>`);
+          }
+
+          function openSettingsModal() {
+            showModal(`
+              <h3 style="color:var(--gold);margin-top:0;">⚙️ প্রাইভেট সেটিংস</h3>
+              <div class="form-group"><label>আপনার Gmail আইডি</label><input id="s_gmail" value="${esc(settings.gmail)}" placeholder="example@gmail.com" /></div>
+              <div class="form-group"><label>অ্যাপ প্রাইভেট PIN লক (৪ সংখ্যা, বন্ধ রাখতে খালি রাখুন)</label><input id="s_pin" maxlength="4" inputmode="numeric" value="${esc(settings.pin)}" placeholder="যেমন: 1234" /></div>
+              <div class="form-group">
+                <label>আরবি তারিখ অ্যাডজাস্ট (চাঁদ দেখা)</label>
+                <select id="s_hijri">
+                  <option value="-1" ${settings.hijriOffset===-1?'selected':''}>-১ দিন (বাংলাদেশ সাধারণত)</option>
+                  <option value="0" ${settings.hijriOffset===0?'selected':''}>০ দিন (সৌদি/আন্তর্জাতিক)</option>
+                  <option value="1" ${settings.hijriOffset===1?'selected':''}>+১ দিন</option>
+                </select>
+              </div>
+              <button class="btn btn-gold btn-block" onclick="saveSettingsForm()">সেভ করুন</button>
+              <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeModal()">বাতিল</button>
+            `);
+          }
+
+          async function saveSettingsForm() {
+            settings.gmail = document.getElementById('s_gmail').value.trim();
+            settings.pin = document.getElementById('s_pin').value.trim();
+            settings.hijriOffset = Number(document.getElementById('s_hijri').value);
+            await saveSettingsDB();
+            closeModal();
+            render();
+          }
+
+          function unlockApp() {
+            const val = document.getElementById('pinInput').value.trim();
+            if (val === settings.pin) {
+              document.getElementById('lockOverlay').classList.add('hidden');
+            } else {
+              alert('ভুল পিন দিয়েছেন!');
+            }
+          }
+
+          function showModal(html) {
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('modalOverlay').classList.remove('hidden');
+          }
+          function closeModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+          }
+          function esc(s) {
+            return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+          }
+
+          document.addEventListener('DOMContentLoaded', async () => {
+            await loadData();
+            if (settings.pin && settings.pin.length >= 4) {
+              document.getElementById('lockOverlay').classList.remove('hidden');
+            }
+            render();
+          });
+          </script>
+          </body>
+          </html>
+          EOF
+
+      - name: Accept Android SDK Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kabiraji-Private-Notepad-App
+          path: app/build/outputs/apk/debug/app-debug.apk
